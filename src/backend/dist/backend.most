@@ -1,0 +1,92 @@
+// Version: 1.0.0
+type CartItem__113002840 =
+  {productId : Text; quantity : Nat; variant : ProductVariant__478289016};
+type Color__77327923 =
+  {
+    #blue;
+    #clear;
+    #green;
+    #orange;
+    #pink;
+    #purple;
+    #red;
+    #teal;
+    #white;
+    #yellow
+  };
+type Data__791452850<K, V> =
+  {var count : Nat__490723111; kvs : [var ?(K, V)]};
+type Internal__8484328<K, V> =
+  {children : [var ?Node__46230540<K, V>]; data : Data__791452850<K, V>};
+type Leaf__809889148<K, V> = {data : Data__791452850<K, V>};
+type Map__158565046<K, V> = Map__297112838<K, V>;
+type Map__297112838<K, V> =
+  {var root : Node__46230540<K, V>; var size : Nat__490723111};
+type Map__605269027<K, V> = Map__158565046<K, V>;
+type Nat__490723111 = Nat__920180692;
+type Nat__920180692 = Nat;
+type Node__46230540<K, V> =
+  {#internal : Internal__8484328<K, V>; #leaf : Leaf__809889148<K, V>};
+type ProductVariant__478289016 =
+  {
+    color : Color__77327923;
+    images : [Text];
+    inStock : Bool;
+    priceInCents : Nat;
+    size : Size__428150171
+  };
+type Product__853085059 =
+  {
+    currency : Text;
+    description : ?Text;
+    id : Text;
+    imageUrl : ?Text;
+    name : Text;
+    variants : [ProductVariant__478289016]
+  };
+type ShoppingCart__142368854 = {items : [CartItem__113002840]};
+type Size__428150171 = {#large; #medium; #small};
+type StripeConfiguration__96897619 =
+  {allowedCountries : [Text]; secretKey : Text};
+type Tutorial__469022360 =
+  {
+    description : Text;
+    id : Text;
+    instructions : Text;
+    title : Text;
+    videoUrl : Text
+  };
+type UserProfile__491224006 =
+  {email : ?Text; name : Text; shippingAddress : ?Text};
+type UserRole__1054455867 = {#admin; #guest; #user};
+actor {
+  stable accessControlState :
+    {
+      var adminAssigned : Bool;
+      userRoles : Map__605269027<Principal, UserRole__1054455867>
+    };
+  stable var adminPrincipals :
+    {var root : Node__46230540<Principal, Bool>; var size : Nat__490723111};
+  stable var carts :
+    {
+      var root : Node__46230540<Blob, ShoppingCart__142368854>;
+      var size : Nat__490723111
+    };
+  stable initialAdminPrincipal : Principal;
+  stable var productCatalog :
+    {
+      var root : Node__46230540<Text, Product__853085059>;
+      var size : Nat__490723111
+    };
+  stable var stripeConfiguration : ?StripeConfiguration__96897619;
+  stable var tutorials :
+    {
+      var root : Node__46230540<Text, Tutorial__469022360>;
+      var size : Nat__490723111
+    };
+  stable var userProfiles :
+    {
+      var root : Node__46230540<Principal, UserProfile__491224006>;
+      var size : Nat__490723111
+    }
+};

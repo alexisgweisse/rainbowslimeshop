@@ -1,0 +1,159 @@
+type http_request_result = 
+ record {
+   body: blob;
+   headers: vec http_header;
+   status: nat;
+ };
+type http_header = 
+ record {
+   name: text;
+   value: text;
+ };
+type _ImmutableObjectStorageRefillResult = 
+ record {
+   success: opt bool;
+   topped_up_amount: opt nat;
+ };
+type _ImmutableObjectStorageRefillInformation = record {
+                                                  proposed_top_up_amount:
+                                                   opt nat;};
+type _ImmutableObjectStorageCreateCertificateResult = 
+ record {
+   blob_hash: text;
+   method: text;
+ };
+type UserRole = 
+ variant {
+   admin;
+   guest;
+   user;
+ };
+type UserProfile = 
+ record {
+   email: opt text;
+   name: text;
+   shippingAddress: opt text;
+ };
+type Tutorial = 
+ record {
+   description: text;
+   id: text;
+   instructions: text;
+   title: text;
+   videoUrl: text;
+ };
+type TransformationOutput = 
+ record {
+   body: blob;
+   headers: vec http_header;
+   status: nat;
+ };
+type TransformationInput = 
+ record {
+   context: blob;
+   response: http_request_result;
+ };
+type StripeSessionStatus = 
+ variant {
+   completed: record {
+                response: text;
+                userPrincipal: opt text;
+              };
+   failed: record {error: text;};
+ };
+type StripeConfiguration = 
+ record {
+   allowedCountries: vec text;
+   secretKey: text;
+ };
+type Size = 
+ variant {
+   large;
+   medium;
+   small;
+ };
+type ShoppingItem = 
+ record {
+   currency: text;
+   priceInCents: nat;
+   productDescription: text;
+   productName: text;
+   quantity: nat;
+ };
+type ShoppingCart = record {items: vec CartItem;};
+type ProductVariant = 
+ record {
+   color: Color;
+   images: vec text;
+   inStock: bool;
+   priceInCents: nat;
+   size: Size;
+ };
+type Product = 
+ record {
+   currency: text;
+   description: opt text;
+   id: text;
+   imageUrl: opt text;
+   name: text;
+   variants: vec ProductVariant;
+ };
+type Color = 
+ variant {
+   blue;
+   clear;
+   green;
+   orange;
+   pink;
+   purple;
+   red;
+   teal;
+   white;
+   yellow;
+ };
+type CartItem = 
+ record {
+   productId: text;
+   quantity: nat;
+   "variant": ProductVariant;
+ };
+service : {
+  _immutableObjectStorageBlobsAreLive: (hashes: vec blob) -> (vec bool) query;
+  _immutableObjectStorageBlobsToDelete: () -> (vec blob) query;
+  _immutableObjectStorageConfirmBlobDeletion: (blobs: vec blob) -> ();
+  _immutableObjectStorageCreateCertificate: (blobHash: text) ->
+   (_ImmutableObjectStorageCreateCertificateResult);
+  _immutableObjectStorageRefillCashier: (refillInformation:
+   opt _ImmutableObjectStorageRefillInformation) ->
+   (_ImmutableObjectStorageRefillResult);
+  _immutableObjectStorageUpdateGatewayPrincipals: () -> ();
+  _initializeAccessControl: () -> ();
+  addAdmin: (newAdmin: principal) -> ();
+  addProduct: (product: Product) -> ();
+  addToCart: (items: vec CartItem) -> ();
+  addTutorial: (tutorial: Tutorial) -> ();
+  assignCallerUserRole: (user: principal, role: UserRole) -> ();
+  clearCart: () -> ();
+  createCheckoutSession: (items: vec ShoppingItem, successUrl: text,
+   cancelUrl: text) -> (text);
+  deleteProduct: (productId: text) -> ();
+  deleteTutorial: (tutorialId: text) -> ();
+  getAdmins: () -> (vec principal) query;
+  getCallerUserProfile: () -> (opt UserProfile) query;
+  getCallerUserRole: () -> (UserRole) query;
+  getCart: () -> (opt ShoppingCart) query;
+  getProduct: (productId: text) -> (opt Product) query;
+  getProducts: () -> (vec Product) query;
+  getStripeSessionStatus: (sessionId: text) -> (StripeSessionStatus);
+  getTutorial: (tutorialId: text) -> (opt Tutorial) query;
+  getTutorials: () -> (vec Tutorial) query;
+  getUserProfile: (user: principal) -> (opt UserProfile) query;
+  isCallerAdmin: () -> (bool) query;
+  isStripeConfigured: () -> (bool) query;
+  removeAdmin: (admin: principal) -> ();
+  saveCallerUserProfile: (profile: UserProfile) -> ();
+  setStripeConfiguration: (config: StripeConfiguration) -> ();
+  transform: (input: TransformationInput) -> (TransformationOutput) query;
+  updateProduct: (product: Product) -> ();
+  updateTutorial: (tutorial: Tutorial) -> ();
+}
